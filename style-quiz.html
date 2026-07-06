@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Style — Tams Interior Decorating</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plaster:#F6F1EA;
+    --ink:#2B2926;
+    --clay:#B5654A;
+    --clay-deep:#9A5138;
+    --sage:#8A9B8E;
+    --line:rgba(43,41,38,.14);
+    --card:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--plaster);
+    color:var(--ink);
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+  }
+  .wrap{width:100%;max-width:480px;margin:0 auto;padding:20px 20px 32px;flex:1;display:flex;flex-direction:column}
+
+  /* ---------- Swatch strip (signature element) ---------- */
+  .deck{
+    display:flex;gap:6px;align-items:flex-end;height:44px;margin-bottom:8px;
+  }
+  .deck .chip{
+    flex:1;height:12px;border-radius:3px;background:var(--line);
+    transition:height .35s cubic-bezier(.2,.9,.3,1.2), background .3s;
+  }
+  .deck .chip.filled{height:34px}
+  .deck-label{
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(43,41,38,.55);
+    margin-bottom:28px;
+  }
+
+  /* ---------- Type ---------- */
+  h1,h2{font-family:'Fraunces',serif;font-weight:600;line-height:1.12;letter-spacing:-.01em}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);font-weight:600;margin-bottom:12px}
+  .q-title{font-size:27px;margin-bottom:8px}
+  .q-sub{font-size:14.5px;color:rgba(43,41,38,.65);margin-bottom:24px;line-height:1.45}
+
+  /* ---------- Option swatch cards ---------- */
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .options.single{grid-template-columns:1fr}
+  .opt{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:0;
+    text-align:left;
+    cursor:pointer;
+    overflow:hidden;
+    font-family:inherit;
+    color:inherit;
+    transition:transform .12s, border-color .12s, box-shadow .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .opt:active{transform:scale(.97)}
+  .opt:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+  .opt .swatch{height:74px;width:100%;display:block}
+  .opt .label{
+    display:block;padding:12px 14px 13px;
+    font-size:14px;font-weight:600;line-height:1.35;
+  }
+  .opt .hint{display:block;font-size:12px;font-weight:400;color:rgba(43,41,38,.6);margin-top:3px;line-height:1.4}
+
+  /* ---------- Intro / capture / result ---------- */
+  .screen{display:none;animation:fade .35s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .screen{animation:none}
+    .deck .chip{transition:none}
+  }
+
+  .intro h1{font-size:34px;margin-bottom:14px}
+  .intro p{font-size:15.5px;line-height:1.55;color:rgba(43,41,38,.75);margin-bottom:10px}
+  .intro .time{font-size:13px;color:rgba(43,41,38,.55);margin:14px 0 26px}
+
+  .btn{
+    display:block;width:100%;
+    background:var(--clay);color:#fff;
+    border:none;border-radius:12px;
+    padding:17px 20px;
+    font-family:'Inter',sans-serif;font-size:16px;font-weight:600;
+    cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn:hover{background:var(--clay-deep)}
+  .btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+  .btn.ghost:hover{background:rgba(43,41,38,.04)}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .field input{
+    width:100%;padding:14px 15px;font-size:16px;font-family:inherit;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+  }
+  .field input:focus{outline:none;border-color:var(--clay)}
+  .field .opt-note{font-weight:400;color:rgba(43,41,38,.5)}
+  .fineprint{font-size:12px;color:rgba(43,41,38,.5);line-height:1.5;margin:14px 0 20px}
+
+  /* result */
+  .result .kicker{margin-bottom:8px}
+  .result h2{font-size:32px;margin-bottom:16px}
+  .palette{display:flex;gap:8px;margin:18px 0 22px}
+  .palette span{flex:1;height:48px;border-radius:8px;border:1px solid rgba(43,41,38,.08)}
+  .profile{
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;
+    padding:20px 20px 22px;font-size:15px;line-height:1.6;margin-bottom:22px;
+  }
+  .profile.loading{color:rgba(43,41,38,.55);font-style:italic}
+  .tips{margin:0 0 26px;padding:0;list-style:none}
+  .tips li{
+    padding:10px 0 10px 26px;position:relative;font-size:14.5px;line-height:1.5;
+    border-bottom:1px solid var(--line);
+  }
+  .tips li:last-child{border-bottom:none}
+  .tips li::before{content:"";position:absolute;left:2px;top:16px;width:12px;height:12px;border-radius:3px;background:var(--sage)}
+  .result .cta-note{font-size:13.5px;text-align:center;color:rgba(43,41,38,.6);margin-top:12px;line-height:1.5}
+
+  .back{
+    background:none;border:none;color:rgba(43,41,38,.55);font-family:inherit;
+    font-size:13px;font-weight:500;cursor:pointer;padding:8px 0;margin-top:18px;
+  }
+  .back:hover{color:var(--ink)}
+  footer{padding:14px;text-align:center;font-size:12px;color:rgba(43,41,38,.4)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="deck" id="deck" aria-hidden="true"></div>
+  <div class="deck-label" id="deckLabel">Your palette builds as you go</div>
+
+  <!-- INTRO -->
+  <section class="screen intro active" id="s-intro">
+    <div class="kicker">Tams Interior Decorating · San Antonio</div>
+    <h1>Find your style in seven taps.</h1>
+    <p>You've saved a hundred inspiration photos, but what do they have in common? This short quiz reads your instincts and names your style — so decorating decisions stop feeling like guesses.</p>
+    <p class="time">7 questions · about 90 seconds · no typing until the end</p>
+    <button class="btn" onclick="startQuiz()">Start the quiz</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="s-quiz">
+    <div class="kicker" id="qNum"></div>
+    <h2 class="q-title" id="qTitle"></h2>
+    <p class="q-sub" id="qSub"></p>
+    <div class="options" id="qOpts"></div>
+    <button class="back" id="backBtn" onclick="goBack()">← Back</button>
+  </section>
+
+  <!-- CAPTURE -->
+  <section class="screen" id="s-capture">
+    <div class="kicker">One last thing</div>
+    <h2 class="q-title">Where should I send your style profile?</h2>
+    <p class="q-sub">Tam writes a short read on your style based on your answers — it lands in your inbox along with your results below.</p>
+    <div class="field">
+      <label for="fName">First name</label>
+      <input id="fName" type="text" autocomplete="given-name" placeholder="Your first name">
+    </div>
+    <div class="field">
+      <label for="fEmail">Email</label>
+      <input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label for="fPhone">Phone <span class="opt-note">(optional — only if you'd like Tam to text you)</span></label>
+      <input id="fPhone" type="tel" autocomplete="tel" placeholder="(210) 555-0100">
+    </div>
+    <p class="fineprint">You'll get your style profile plus an occasional decorating note from Tam. No spam, unsubscribe anytime.</p>
+    <button class="btn" id="revealBtn" onclick="submitCapture()">Reveal my style</button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen result" id="s-result">
+    <div class="kicker">Your style is</div>
+    <h2 id="rName"></h2>
+    <div class="palette" id="rPalette" aria-label="Your palette"></div>
+    <div class="profile loading" id="rProfile">Reading your answers…</div>
+    <ul class="tips" id="rTips"></ul>
+    <a class="btn" style="text-decoration:none;text-align:center" id="bookLink" href="#BOOKING_LINK">Book my free consultation</a>
+    <p class="cta-note">A free hour at your home with Tam — honest numbers, real ideas, zero obligation.</p>
+  </section>
+
+</div>
+<footer>Tams Interior Decorating · Serving greater San Antonio</footer>
+
+<script>
+/* =========================================================
+   CONFIG — fill these two in before going live
+   ========================================================= */
+const GHL_WEBHOOK_URL = "";            // GHL: Settings → Workflows → Inbound Webhook trigger URL
+const BOOKING_LINK    = "#";           // GHL calendar link for the free consultation
+
+/* =========================================================
+   STYLE BUCKETS
+   ========================================================= */
+const STYLES = {
+  modern:   { name:"Modern Organic",
+    fallback:"You're drawn to calm, natural spaces — clean lines softened by wood, linen, and living things. Clutter drains you; texture is your color. Your rooms should breathe: low-profile furniture, warm neutrals, one sculptural moment per room. The risk for you is going so quiet it feels unfinished — the fix is layering natural texture until the room feels held, not empty.",
+    tips:["Swap one hard surface per room for a natural texture — a jute rug, a linen slipcover, a raw-wood bowl.","Give every room a single plant with real presence instead of five small ones.","Choose warm whites over stark whites — bright-white walls fight the softness you love."] },
+  classic:  { name:"Classic Traditional",
+    fallback:"You trust rooms that feel established — symmetry, real wood, pieces with a past. Trends bore you; craftsmanship doesn't. Your best spaces are built on anchor furniture that will outlive the decade, layered with pattern used confidently, not timidly. The risk is heaviness — the fix is editing accessories hard and letting light move through the room.",
+    tips:["Anchor each room with one substantial, well-made piece and let everything else defer to it.","Use pattern in pairs — drapery echoing a pillow — so it reads intentional.","Lighten traditional bones with one unexpectedly current element per room, like modern lighting."] },
+  transitional:{ name:"Warm Transitional",
+    fallback:"You live in the middle on purpose — comfortable enough for real life, polished enough for company. You blend classic shapes with cleaner finishes and warm neutrals, and it works because you instinctively balance old and new. The risk is beige-on-beige sameness — the fix is contrast: one dark tone, one aged material, one piece with a story in every room.",
+    tips:["Add contrast deliberately — a near-black frame, an aged-brass lamp — so neutral rooms don't flatten.","Mix wood tones; matching sets are what make transitional rooms feel like furniture showrooms.","Pick one 'story piece' per room, something vintage or inherited, to keep polish from becoming anonymity."] },
+  eclectic: { name:"Collected Eclectic",
+    fallback:"Your style isn't a look, it's an autobiography — travel finds, art you couldn't leave behind, color used with nerve. Rules interest you less than character. Your rooms work when the mix has a spine: a repeated color, a consistent metal, a rhythm that lets bold pieces talk without shouting over each other. The risk is chaos — the fix is a through-line, not a purge.",
+    tips:["Choose one color to repeat in every room, even in small doses — it strings the collection together.","Group small objects into fewer, bigger moments; six clusters read as style, thirty scatters read as clutter.","Leave one wall or surface quiet per room so the bold pieces have somewhere to land."] },
+  minimal:  { name:"Cozy Minimalist",
+    fallback:"You want less — but softer. Not the cold gallery version of minimalism, the kind with wool throws, warm light, and empty surfaces that feel like a deep breath. You'd rather own twelve things you love than fifty you tolerate. The risk is sterility — the fix is warmth through material and light: boucle, wood grain, lamps instead of overheads.",
+    tips:["Replace overhead lighting with two or three warm lamps — it's the fastest cozy-minimal upgrade there is.","Buy slower and better: one loved piece per season beats a cart of fillers.","Keep surfaces 80% clear, then make the remaining 20% tactile — ceramic, wool, wood."] }
+};
+
+/* =========================================================
+   QUESTIONS — each option: label, hint, css swatch, chip color, points
+   ========================================================= */
+const QUESTIONS = [
+  { title:"Pick the palette you'd actually live in.", sub:"Not the trendiest — the one that feels like exhaling.",
+    opts:[
+      { label:"Sand, cream & sage", swatch:"linear-gradient(100deg,#E8DFD0 0 34%,#F3EEE4 34% 67%,#A9B5A4 67%)", chip:"#A9B5A4",
+        pts:{modern:2, minimal:1} },
+      { label:"Navy, cognac & brass", swatch:"linear-gradient(100deg,#2E3A4E 0 34%,#9A6236 34% 67%,#C9A45C 67%)", chip:"#2E3A4E",
+        pts:{classic:2, transitional:1} },
+      { label:"Greige, charcoal & white", swatch:"linear-gradient(100deg,#CFC8BD 0 34%,#4A4642 34% 67%,#F5F3EF 67%)", chip:"#CFC8BD",
+        pts:{transitional:2, minimal:1} },
+      { label:"Jewel tones & pattern", swatch:"linear-gradient(100deg,#3E5F4A 0 34%,#8A3B4A 34% 67%,#C98A2C 67%)", chip:"#8A3B4A",
+        pts:{eclectic:2, classic:1} }
+    ]},
+  { title:"Your dream sofa is…", sub:"Trust the first one your eye lands on.",
+    opts:[
+      { label:"Low, deep & linen", hint:"Bare wood legs, cloud cushions", swatch:"linear-gradient(180deg,#EDE6D9 60%,#D9CDB9 60%)", chip:"#D9CDB9",
+        pts:{modern:2} },
+      { label:"Rolled arms, tailored skirt", hint:"The kind that gets reupholstered, never replaced", swatch:"linear-gradient(180deg,#54636F 60%,#43525D 60%)", chip:"#54636F",
+        pts:{classic:2} },
+      { label:"Clean lines, plush seat", hint:"Modern shape, sink-in comfort", swatch:"linear-gradient(180deg,#C9BFB2 60%,#B3A897 60%)", chip:"#C9BFB2",
+        pts:{transitional:2} },
+      { label:"Velvet, in a color", hint:"Emerald. Rust. Something with opinions.", swatch:"linear-gradient(180deg,#3F6B54 60%,#325743 60%)", chip:"#3F6B54",
+        pts:{eclectic:2} }
+    ]},
+  { title:"Run your hand across your favorite surface.", sub:"Materials are half of style.",
+    opts:[
+      { label:"Raw oak & stone", swatch:"repeating-linear-gradient(90deg,#CBB79A 0 14px,#C0AB8C 14px 28px)", chip:"#CBB79A",
+        pts:{modern:2, minimal:1} },
+      { label:"Polished walnut & marble", swatch:"repeating-linear-gradient(90deg,#6E4A33 0 14px,#5E3D29 14px 28px)", chip:"#6E4A33",
+        pts:{classic:2} },
+      { label:"Boucle & pale plaster", swatch:"radial-gradient(circle at 30% 30%,#F2EDE5 3px,#E7E0D4 3px 9px)", chip:"#E7E0D4",
+        pts:{minimal:2, modern:1} },
+      { label:"Kilim, rattan & aged brass", swatch:"repeating-linear-gradient(45deg,#B0603E 0 10px,#8E4C33 10px 20px,#C99A54 20px 26px)", chip:"#B0603E",
+        pts:{eclectic:2, transitional:1} }
+    ]},
+  { title:"Open shelves. What's on them?", sub:"Be honest — the aspiration version and the real version.",
+    opts:[
+      { label:"Almost nothing", hint:"Three objects, perfectly placed", swatch:"linear-gradient(180deg,#F4F0E8 82%,#DAD2C2 82%)", chip:"#F4F0E8",
+        pts:{minimal:2, modern:1} },
+      { label:"Books & a few heirlooms", hint:"Curated, symmetrical, considered", swatch:"linear-gradient(90deg,#7A5C46 0 22%,#F0EBE1 22% 45%,#54636F 45% 62%,#F0EBE1 62%)", chip:"#7A5C46",
+        pts:{classic:2, transitional:1} },
+      { label:"A balanced mix", hint:"Some styled, some lived-in", swatch:"linear-gradient(90deg,#E9E2D4 0 40%,#B3A897 40% 58%,#E9E2D4 58% 80%,#8A9B8E 80%)", chip:"#B3A897",
+        pts:{transitional:2} },
+      { label:"The full collection", hint:"Every object has a story you'll tell", swatch:"repeating-linear-gradient(90deg,#8A3B4A 0 12px,#C98A2C 12px 22px,#3E5F4A 22px 36px,#E4D6BD 36px 44px)", chip:"#C98A2C",
+        pts:{eclectic:2} }
+    ]},
+  { title:"Golden hour in your ideal living room.", sub:"What's the light doing?",
+    opts:[
+      { label:"Pouring through bare windows", hint:"Sun, shadows, plants glowing", swatch:"linear-gradient(135deg,#F6E7C8 0 55%,#EAD3A4 55%)", chip:"#F6E7C8",
+        pts:{modern:2} },
+      { label:"Filtered through drapery", hint:"Soft, formal, golden", swatch:"linear-gradient(135deg,#E8D9BE 0 50%,#C9B490 50%)", chip:"#C9B490",
+        pts:{classic:2} },
+      { label:"Lamps already on", hint:"Warm pools of light, no overheads", swatch:"radial-gradient(circle at 50% 40%,#F3DFAE 0 30%,#3B3630 70%)", chip:"#3B3630",
+        pts:{minimal:2, transitional:1} },
+      { label:"Candles, lamps & color everywhere", hint:"The room glows like a wine bar", swatch:"radial-gradient(circle at 35% 45%,#E6A55A 0 22%,#5A2F3A 65%)", chip:"#5A2F3A",
+        pts:{eclectic:2} }
+    ]},
+  { title:"A perfect Saturday morning at home.", sub:"Style follows how you actually live.",
+    opts:[
+      { label:"Coffee, quiet, everything reset", hint:"The calm is the luxury", swatch:"linear-gradient(180deg,#EFE9DE 0 100%)", chip:"#EFE9DE",
+        pts:{minimal:2, modern:1} },
+      { label:"Big breakfast, table set properly", hint:"Rituals, real napkins", swatch:"linear-gradient(180deg,#E6D8C2 0 70%,#9A6236 70%)", chip:"#E6D8C2",
+        pts:{classic:2} },
+      { label:"Kids, dogs & coffee in the mix", hint:"Beautiful but it has to survive real life", swatch:"linear-gradient(180deg,#DCD3C3 0 70%,#8A9B8E 70%)", chip:"#DCD3C3",
+        pts:{transitional:2} },
+      { label:"Records on, projects everywhere", hint:"Home is a studio, not a showroom", swatch:"linear-gradient(180deg,#D9A054 0 50%,#3E5F4A 50%)", chip:"#D9A054",
+        pts:{eclectic:2} }
+    ]},
+  { title:"Which room would you steal, exactly as-is?", sub:"Last one — go with your gut.",
+    opts:[
+      { label:"The California calm one", hint:"White oak, linen, olive tree", swatch:"linear-gradient(100deg,#F1EBDF 0 50%,#C9BCA2 50% 80%,#A9B5A4 80%)", chip:"#F1EBDF",
+        pts:{modern:2, minimal:1} },
+      { label:"The English study one", hint:"Paneled walls, worn leather, lamplight", swatch:"linear-gradient(100deg,#4A3A2E 0 50%,#7A5C46 50% 80%,#2E3A4E 80%)", chip:"#4A3A2E",
+        pts:{classic:2} },
+      { label:"The model-home-but-warmer one", hint:"Polished, neutral, quietly expensive", swatch:"linear-gradient(100deg,#E4DCCE 0 50%,#B3A897 50% 80%,#4A4642 80%)", chip:"#E4DCCE",
+        pts:{transitional:2, minimal:1} },
+      { label:"The world-traveler one", hint:"Art-covered walls, textiles, stories", swatch:"linear-gradient(100deg,#8A3B4A 0 40%,#C98A2C 40% 70%,#3E5F4A 70%)", chip:"#3E5F4A",
+        pts:{eclectic:2} }
+    ]}
+];
+
+/* =========================================================
+   STATE + FLOW
+   ========================================================= */
+let qi = 0;
+const answers = [];   // {label, chip, pts}
+const scores = {modern:0, classic:0, transitional:0, eclectic:0, minimal:0};
+
+const $ = id => document.getElementById(id);
+const show = id => {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({top:0});
+};
+
+function buildDeck(){
+  const deck = $('deck');
+  deck.innerHTML = '';
+  for(let i=0;i<QUESTIONS.length;i++){
+    const c = document.createElement('div');
+    c.className = 'chip';
+    if(answers[i]){ c.classList.add('filled'); c.style.background = answers[i].chip; }
+    deck.appendChild(c);
+  }
+}
+
+function startQuiz(){ qi = 0; renderQ(); show('s-quiz'); }
+
+function renderQ(){
+  buildDeck();
+  const q = QUESTIONS[qi];
+  $('qNum').textContent = `Question ${qi+1} of ${QUESTIONS.length}`;
+  $('qTitle').textContent = q.title;
+  $('qSub').textContent = q.sub;
+  $('backBtn').style.visibility = qi === 0 ? 'hidden' : 'visible';
+  const wrap = $('qOpts');
+  wrap.innerHTML = '';
+  q.opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.innerHTML = `<span class="swatch" style="background:${o.swatch}"></span>
+      <span class="label">${o.label}${o.hint?`<span class="hint">${o.hint}</span>`:''}</span>`;
+    b.onclick = ()=>pick(o);
+    wrap.appendChild(b);
+  });
+}
+
+function pick(o){
+  answers[qi] = o;
+  if(qi < QUESTIONS.length - 1){ qi++; renderQ(); }
+  else { buildDeck(); show('s-capture'); }
+}
+
+function goBack(){
+  if(qi > 0){ qi--; renderQ(); }
+}
+
+/* =========================================================
+   SCORING
+   ========================================================= */
+function computeStyle(){
+  Object.keys(scores).forEach(k=>scores[k]=0);
+  answers.forEach(a=>{
+    Object.entries(a.pts).forEach(([k,v])=>scores[k]+=v);
+  });
+  return Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+}
+
+/* =========================================================
+   CAPTURE → GHL → RESULT
+   ========================================================= */
+async function submitCapture(){
+  const name  = $('fName').value.trim();
+  const email = $('fEmail').value.trim();
+  const phone = $('fPhone').value.trim();
+  if(!name || !/.+@.+\..+/.test(email)){
+    alert('Add your first name and a valid email so your profile has somewhere to go.');
+    return;
+  }
+  $('revealBtn').disabled = true;
+  $('revealBtn').textContent = 'One moment…';
+
+  const styleKey = computeStyle();
+  const style = STYLES[styleKey];
+
+  // Send lead to GHL (fire-and-forget; result shows regardless)
+  if(GHL_WEBHOOK_URL){
+    try{
+      fetch(GHL_WEBHOOK_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          first_name:name, email:email, phone:phone,
+          style_result:style.name,
+          quiz_answers:answers.map((a,i)=>`Q${i+1}: ${a.label}`).join(' | '),
+          source:'Style Quiz', timestamp:new Date().toISOString()
+        })
+      });
+    }catch(e){ console.error('GHL webhook error:', e); }
+  }
+
+  showResult(name, styleKey);
+}
+
+function showResult(name, styleKey){
+  const style = STYLES[styleKey];
+  $('rName').textContent = style.name;
+  $('bookLink').href = BOOKING_LINK;
+
+  // palette from their actual picks (dedupe, max 5)
+  const pal = $('rPalette');
+  pal.innerHTML = '';
+  [...new Set(answers.map(a=>a.chip))].slice(0,5).forEach(c=>{
+    const s = document.createElement('span');
+    s.style.background = c;
+    pal.appendChild(s);
+  });
+
+  // tips
+  const tips = $('rTips');
+  tips.innerHTML = '';
+  style.tips.forEach(t=>{
+    const li = document.createElement('li');
+    li.textContent = t;
+    tips.appendChild(li);
+  });
+
+  show('s-result');
+  generateProfile(name, styleKey);
+}
+
+/* =========================================================
+   CLAUDE — personalized profile with graceful fallback
+   ========================================================= */
+async function generateProfile(name, styleKey){
+  const style = STYLES[styleKey];
+  const box = $('rProfile');
+  const answerSummary = answers.map((a,i)=>`Q${i+1} "${QUESTIONS[i].title}" → "${a.label}"`).join('\n');
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:1000,
+        messages:[{role:"user",content:
+`You are writing on behalf of Tam, a warm, plain-spoken interior decorator in San Antonio. A homeowner named ${name} just took her style quiz and their result is "${style.name}".
+
+Their answers:
+${answerSummary}
+
+Write their personal style profile: 80-110 words, second person, warm but specific — reference at least two of their actual answer choices so it feels read, not generated. Describe what their instincts say about how they want their home to feel, name one risk their style runs, and one fix. No greetings, no sign-off, no headers, no markdown. Just the paragraph.`}]
+      })
+    });
+    const data = await response.json();
+    const text = (data.content||[]).map(i=>i.type==="text"?i.text:"").join("").trim();
+    if(!text) throw new Error('empty');
+    box.textContent = text;
+    box.classList.remove('loading');
+  }catch(err){
+    console.error('Profile generation fell back:', err);
+    box.textContent = style.fallback;
+    box.classList.remove('loading');
+  }
+}
+</script>
+</body>
+</html>
