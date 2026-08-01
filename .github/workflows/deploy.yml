@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ main, claude/quiz-homepage-integration-gpvyew ]
+    branches: [ main, claude/quiz-homepage-integration-gpvyew, claude/luxury-website-strategy-3bmbpi ]
   pull_request:
     branches: [ main ]
 
@@ -30,7 +30,7 @@ jobs:
           path: '.'
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/luxury-website-strategy-3bmbpi')
     needs: build
     environment:
       name: github-pages
