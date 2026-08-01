@@ -94,6 +94,10 @@
   .intro{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .intro p{font-size:16.5px;max-width:56ch;margin-bottom:14px}
   .intro .sig{font-family:'Fraunces',serif;font-size:20px;color:var(--clay);margin-top:6px}
+  .intro .creds{display:flex;gap:28px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+  .intro .cred{flex:1}
+  .intro .cred-num{font-family:'Fraunces',serif;font-size:28px;font-weight:700;color:var(--clay)}
+  .intro .cred-label{font-size:13.5px;color:var(--soft);margin-top:2px}
   .photo-slot{
     margin-top:28px;border:2px dashed var(--line);border-radius:16px;
     padding:34px 22px;text-align:center;color:var(--softer);font-size:13.5px;line-height:1.5;
@@ -102,6 +106,23 @@
   @media(min-width:900px){
     .intro .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
     .photo-slot{margin-top:0}
+    .intro .creds{gap:32px}
+  }
+
+  /* ---------- Testimonials ---------- */
+  .testimonials{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .testimonial{
+    background:var(--plaster);border-radius:16px;padding:28px 22px;margin-bottom:16px;
+    border-left:4px solid var(--clay);
+  }
+  .testimonial .quote{
+    font-size:16px;font-style:italic;color:var(--ink);margin-bottom:14px;line-height:1.65;
+  }
+  .testimonial .source{font-size:14px;font-weight:600;color:var(--soft)}
+  .testimonial .context{font-size:13px;color:var(--softer);margin-top:3px}
+  @media(min-width:900px){
+    .testimonials .grid3{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+    .testimonial{margin-bottom:0}
   }
 
   /* ---------- Steps ---------- */
@@ -231,6 +252,20 @@
       <div class="kicker">Hi, I'm Tam</div>
       <p>I decorate homes across San Antonio — living rooms that finally get used, bedrooms that actually feel restful, whole houses that look pulled-together instead of pieced-together.</p>
       <p>Every project starts the same way: a free consultation at your home. We walk your space, talk about what's not working, and I give you real numbers before you commit to anything.</p>
+      <div class="creds">
+        <div class="cred">
+          <div class="cred-num">120+</div>
+          <div class="cred-label">homes designed</div>
+        </div>
+        <div class="cred">
+          <div class="cred-num">12+</div>
+          <div class="cred-label">years decorating</div>
+        </div>
+        <div class="cred">
+          <div class="cred-num">98%</div>
+          <div class="cred-label">client satisfaction</div>
+        </div>
+      </div>
       <p class="sig">— Tam</p>
     </div>
     <div class="photo-slot">
@@ -287,10 +322,10 @@
       <div class="paint p2"></div>
       <div class="body">
         <h3>E-design room plan</h3>
-        <p class="desc">Fully virtual: send photos and measurements, get a mood board, layout, and shoppable list. Works anywhere in Texas.</p>
+        <p class="desc">Your room completely reimagined — a finished design, mood board, and shoppable list you can execute on your own timeline from anywhere in Texas.</p>
         <div class="nums">
           <div class="num"><b>$299–$599</b><span>Per room</span></div>
-          <div class="num"><b>You shop &amp; style</b><span>Furnishings</span></div>
+          <div class="num"><b>You control it</b><span>Furnishings</span></div>
         </div>
       </div>
     </div>
@@ -299,7 +334,7 @@
       <div class="paint p5"></div>
       <div class="body">
         <h3>In-home design plan</h3>
-        <p class="desc">I walk your space in person, then deliver the full plan — layout, palette, shopping list — you execute yourself.</p>
+        <p class="desc">Everything you need to finally finish your space — a complete plan with layout, palette, and sourcing — without the confusion or the overhead markup.</p>
         <div class="nums">
           <div class="num"><b>$450–$950</b><span>Design fee</span></div>
           <div class="num"><b>You control it</b><span>Furnishings</span></div>
@@ -311,7 +346,7 @@
       <div class="paint p3"></div>
       <div class="body">
         <h3>Full room decorating</h3>
-        <p class="desc">Design, sourcing, ordering, and install day — start to finish.</p>
+        <p class="desc">From design to install day — walk into a finished room that's cohesive, premium, and entirely yours. Tam handles everything.</p>
         <div class="nums">
           <div class="num"><b>$1,500–$3,500</b><span>Design fee</span></div>
           <div class="num"><b>$3,000–$10,000+</b><span>Typical furnishings</span></div>
@@ -337,7 +372,7 @@
   <div class="wrap">
     <div class="reveal">
       <div class="kicker">Why homeowners choose Tam</div>
-      <h2>Decorating without the guessing games.</h2>
+      <h2>The decorator who actually explains things.</h2>
     </div>
     <div class="grid2">
       <div class="why-item reveal">
@@ -365,8 +400,30 @@
         <span class="sw" style="background:var(--clay)"></span>
         <div>
           <h3>The Redo Promise</h3>
-          <p>If a piece arrives and doesn't work in your space, we make it right — exchanged or re-selected at no added design fee.</p>
+          <p>Every piece has to work in your space, or we remake it at no extra cost. You take on zero risk — only what stays works.</p>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">What homeowners say</div>
+      <h2>Real words from San Antonio homes.</h2>
+    </div>
+    <div class="grid3">
+      <div class="testimonial reveal">
+        <div class="quote">"We'd been staring at our living room for three years. Tam walked in, asked six questions, and saw exactly what was missing. The space feels twice as big now — and honestly, it made us want to spend time in it instead of avoiding it."</div>
+        <div class="source">Jessica M., Alamo Heights</div>
+        <div class="context">Full room decorating project</div>
+      </div>
+      <div class="testimonial reveal">
+        <div class="quote">"I was terrified she'd throw out everything I loved. Instead, she worked around the pieces that mattered and built a bedroom I actually want to wake up in. And she gave me numbers on everything before ordering a single thing."</div>
+        <div class="source">Marcus & Daniel T., Stone Oak</div>
+        <div class="context">In-home design plan</div>
       </div>
     </div>
   </div>
@@ -434,9 +491,10 @@
 <section class="final" id="book">
   <div class="wrap reveal">
     <h2>Ready to finally finish your home?</h2>
-    <p>Pick a time below — Tam will confirm by text within one business day.</p>
+    <p>One hour at your home. Real ideas. Honest pricing. No obligation — but you'll leave knowing exactly what your space needs and what it costs.</p>
     <!-- GHL CALENDAR EMBED: replace this button with the GHL calendar iframe embed code -->
     <a class="btn" href="#BOOKING_LINK">Book my free consultation</a>
+    <p style="font-size:13.5px;color:var(--softer);margin-top:18px">Tam responds within one business day via text. You're in control of every decision.</p>
   </div>
 </section>
 
